@@ -1,85 +1,42 @@
-# Minitalk
+# minitalk
 
-A small Unix IPC (inter-process communication) project that demonstrates sending messages between a client and a server using POSIX signals (SIGUSR1 and SIGUSR2).
+A client and a server in C that pass a text message from one process to another using only two signals, SIGUSR1 and SIGUSR2.
 
-This repository contains a compact implementation of a server that receives characters bit-by-bit via signals and a client that transmits messages to the server by encoding each character into signals.
+![The server starts and prints its PID, then the client sends an English and a Japanese message and the server prints both](assets/minitalk.gif)
 
-## Why this project is useful
+## Example
 
-- Teaches low-level IPC using signals (SIGUSR1 / SIGUSR2) and `sigaction` with `SA_SIGINFO`.
-- Lightweight, dependency-free C implementation suitable for learning systems programming concepts.
-- Includes a small `ft_printf` implementation used by the project.
+Start the server in one terminal. It prints its PID, then each message it receives:
 
-## Features
+```sh
+$ ./server
+Server's PID is: 77205
+こんにちは 42 🌸
+```
 
-- Server prints received characters to stdout and acknowledges receipt.
-- Client encodes each character as a sequence of signals and waits for acknowledgements.
-- Makes use of a custom `ft_printf` library contained in `printf/`.
+Send a message from another terminal. The client exits once the server confirms the whole message arrived:
 
-## Repository layout
+```sh
+$ ./client 77205 'こんにちは 42 🌸'
+Success signal received from server.
+```
 
-- `Makefile` — top-level Makefile to build `server` and `client`.
-- `files/` — source files and headers for the client/server logic:
-  - `files/server.c` — server implementation
-  - `files/client.c` — client implementation
-  - `files/minitalk.c` — helper functions (signal setup, safe kill)
-  - `files/utils.c` — utility functions (e.g. `ft_atoi`)
-  - `files/minitalk.h` — shared header
-- `printf/` — small `ft_printf` implementation used by both programs
+## How it works
 
-## Requirements
+- One signal per bit. The client walks each byte from the most significant bit down (`c & (0x80 >> bit)`) and sends SIGUSR1 for a 1 and SIGUSR2 for a 0. The character `4` (`0x34`, `00110100`) goes out as USR2 USR2 USR1 USR1 USR2 USR1 USR2 USR2.
+- The server rebuilds bytes in its signal handler, which is installed with `sigaction` and `SA_SIGINFO`. It keeps three `static` variables: the bit index, the byte being built, and the client's PID taken from `info->si_pid`. After 8 bits it writes the byte to stdout and starts over. Both SIGUSR1 and SIGUSR2 are in `sa_mask`, so neither can interrupt the handler while it updates its state.
+- Every bit is acknowledged. Standard signals do not queue: two SIGUSR1 sent close together can arrive as one. So the server answers each bit with SIGUSR1, and the client does not send the next bit until that answer sets its `volatile sig_atomic_t` flag. It waits in a `usleep(42)` loop, and the incoming signal cuts the sleep short.
+- After the last character the client sends a `'\0'` byte. The server prints a newline and replies with SIGUSR2 instead of SIGUSR1, and the client's SIGUSR2 handler prints the success line and exits.
+- The server writes each byte as it arrives and never decodes text, so UTF-8 such as Japanese or emoji comes through unchanged.
 
-- POSIX-compatible OS (Linux, macOS, *BSD)
-- A C compiler (the Makefile uses `cc`)
-- `make`
+A 4000-byte message plus its terminating null byte takes 32,008 signals from the client and 32,008 acknowledgements from the server. Measured on an Apple M5 MacBook Air, the whole client run for that message took 0.21 to 0.29 s over 25 runs, with a median of 0.23 s: about 7 µs per bit, acknowledgement included.
 
-## Quick start — build
+## Build and run
 
-From the repository root:
-
-```bash
+```sh
 make
-```
-
-This will build both `server` and `client`. The `Makefile` also builds the `printf/` library automatically.
-
-Useful make targets:
-
-```bash
-make        # build both server and client
-make server # build only the server
-make client # build only the client
-make clean  # remove object files
-make fclean # remove binaries and printf archive
-make re     # fclean + all
-```
-
-## Usage examples
-
-1. Start the server (it will print its PID):
-
-```bash
 ./server
-# Output: Server's PID is: 12345
+./client <server_pid> "your message"
 ```
 
-2. In another terminal, send a message from the client to the server using the printed PID:
-
-```bash
-./client 12345 'Hello, server!'
-```
-
-Notes:
-- The client requires exactly two arguments: the server PID and the message (see `files/client.c`).
-- The server runs an infinite loop and prints received characters as they arrive.
-
-## How it works (brief)
-
-- The client encodes each character bit-by-bit and sends SIGUSR1 for a 1 bit and SIGUSR2 for a 0 bit.
-- The server's `sigaction` handler reconstructs bytes from incoming signals and prints characters. After each bit/character, the server sends acknowledgements back to the client.
-- See `files/server.c`, `files/client.c`, and `files/minitalk.c` for implementation details.
-
-## Where to get help
-
-- Open an issue: https://github.com/sakemyali/minitalk/issues
-- For questions about the implementation, inspect the source files in `files/` and `printf/`.
+`make` also builds the bundled `ft_printf` in `printf/`. Stop the server with Ctrl-C.

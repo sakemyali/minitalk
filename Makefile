@@ -10,7 +10,7 @@
 #                                                                              #
 # **************************************************************************** #
 
-SRCS_SERVER = ./files/server.c ./files/utils.c ./files/minitalk.c
+SRCS_SERVER = ./files/server.c ./files/banner.c ./files/utils.c ./files/minitalk.c
 SRCS_CLIENT = ./files/client.c ./files/utils.c ./files/minitalk.c
 
 OBJS_SERVER = $(SRCS_SERVER:.c=.o)

@@ -24,4 +24,5 @@ void	s_signal(int signo, void *handler, bool use_siginfo);
 int		ft_atoi(const char *nptr);
 void	k_kill(pid_t pid, int signum, int n);
 void	*ft_memset(void *s, int c, size_t n);
+void	print_banner(pid_t pid);
 #endif

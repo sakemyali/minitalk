@@ -2,15 +2,26 @@
 
 A client and a server in C that pass a text message from one process to another using only two signals, SIGUSR1 and SIGUSR2.
 
-![The server starts and prints its PID, then the client sends an English and a Japanese message and the server prints both](assets/minitalk.gif)
+![The server types out its MINITALK banner and PID, then the client sends an English and a Japanese message and the server prints both](assets/minitalk.gif)
 
 ## Example
 
-Start the server in one terminal. It prints its PID, then each message it receives:
+Start the server in one terminal. It types out a banner in pink-to-violet block letters with its PID, then prints each message it receives:
 
 ```sh
 $ ./server
-Server's PID is: 77205
+
+  ███╗   ███╗██╗███╗   ██╗██╗████████╗ █████╗ ██╗     ██╗  ██╗
+  ████╗ ████║██║████╗  ██║██║╚══██╔══╝██╔══██╗██║     ██║ ██╔╝
+  ██╔████╔██║██║██╔██╗ ██║██║   ██║   ███████║██║     █████╔╝
+  ██║╚██╔╝██║██║██║╚██╗██║██║   ██║   ██╔══██║██║     ██╔═██╗
+  ██║ ╚═╝ ██║██║██║ ╚████║██║   ██║   ██║  ██║███████╗██║  ██╗
+  ╚═╝     ╚═╝╚═╝╚═╝  ╚═══╝╚═╝   ╚═╝   ╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝
+
+  text over UNIX signals · SIGUSR1 = 1, SIGUSR2 = 0
+
+  ● server pid 77205 · waiting for a client
+
 こんにちは 42 🌸
 ```
 

@@ -49,7 +49,7 @@ int	main(int argc, char **argv)
 		write(STDOUT_FILENO, "Error: Invalid format.\n\nUsage: ./server\n", 40);
 		return (EXIT_FAILURE);
 	}
-	ft_printf("Server's PID is: %d\n", getpid());
+	print_banner(getpid());
 	s_signal(SIGUSR1, handler, true);
 	s_signal(SIGUSR2, handler, true);
 	while (1337)

@@ -52,8 +52,8 @@ int	main(int argc, char *argv[])
 
 	if (argc != 3)
 	{
-		write(STDOUT_FILENO, "Error: Invalid format.\n\nUsage: ./client\
-			<server_pid> <message>\n", 73);
+		write(STDOUT_FILENO, "Error: Invalid format.\n\n", 24);
+		write(STDOUT_FILENO, "Usage: ./client <server_pid> <message>\n", 39);
 		exit(EXIT_FAILURE);
 	}
 	server = ft_atoi(argv[1]);

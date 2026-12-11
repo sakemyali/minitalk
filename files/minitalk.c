@@ -29,7 +29,7 @@ void	s_signal(int signo, void *handler, bool use_siginfo)
 	sigaddset(&sa.sa_mask, SIGUSR2);
 	if (sigaction(signo, &sa, NULL) < 0)
 	{
-		write(STDOUT_FILENO, "Signal handler setup failure.\n", 38);
+		write(STDOUT_FILENO, "Signal handler setup failure.\n", 30);
 		exit(EXIT_FAILURE);
 	}
 }
@@ -40,7 +40,7 @@ void	k_kill(pid_t pid, int signum, int n)
 		write(STDOUT_FILENO, "\n", 1);
 	if (kill(pid, signum) < 0)
 	{
-		write(STDOUT_FILENO, "Transmission failure.\n", 24);
+		write(STDOUT_FILENO, "Transmission failure.\n", 22);
 		exit(EXIT_FAILURE);
 	}
 }
